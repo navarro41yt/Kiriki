@@ -41,3 +41,6 @@ alpha v1.3
 alpha v1.3.1
     + El texto de los dados y de los botones ya no se puede seleccionar
     + Cambiado el estilo por encima
+
+beta v2.0
+    + Cambio total de la interfaz + sistema de juego

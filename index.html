@@ -1,34 +1,204 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 
 <head>
-    <title>Kiriki Offline</title>
+    <title>Kiriki</title>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="./css/main.css">
-    <link rel="stylesheet" href="./css/font.css">
-    <link rel="stylesheet" href="./css/vars.css">
     <link rel="icon" href="./src/icon/icon2.png">
-    <script defer src="js/version.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script defer src="js/game.js"></script>
 </head>
 
 <body>
-    <div class="bg">
-        <div class="separator"></div>
-        <div class="game-area">
-            <div class="dice" id="dice1">?</div>
-            <div class="dice" id="dice2">?</div>
-        </div>
-        <div class="controllers">
-            <div class="button" id="button1">Tirar</div>
-            <div class="button" id="button2">Tapar / Destapar</div>
+    <!-- Background Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Main Container -->
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header__logo">
+                <div class="header__logo-icon">🎲</div>
+                <div class="header__logo-text">
+                    <h1>Kiriki</h1>
+                    <span class="header__version" id="versionBadge">v2.0</span>
+                </div>
+            </div>
+            <div class="header__controls">
+                <button class="header__sound-btn" id="soundToggle" title="Sonido">
+                    <svg id="soundOnIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    </svg>
+                    <svg id="soundOffIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <line x1="23" y1="9" x2="17" y2="15"></line>
+                        <line x1="17" y1="9" x2="23" y2="15"></line>
+                    </svg>
+                </button>
+                <button class="header__help-btn" id="helpBtn" title="Cómo jugar">?</button>
+            </div>
+        </header>
+
+        <!-- Game Area -->
+        <main class="game">
+            <!-- Turn Indicator -->
+            <div class="game__status" id="gameStatus">
+                <div class="game__status-dot"></div>
+                <span>Listo para jugar</span>
+            </div>
+
+            <!-- Dice Container -->
+            <div class="game__dice-container">
+                <div class="dice-wrapper">
+                    <div class="dice" id="dice1" title="Clic para destapar/tapar">
+                        <span class="dice__value">?</span>
+                    </div>
+                    <div class="dice__shadow"></div>
+                    <div class="dice__label" id="dice1Label">Dado 1 <kbd>1</kbd></div>
+                </div>
+
+                <div class="dice-wrapper">
+                    <div class="dice" id="dice2" title="Clic para destapar/tapar">
+                        <span class="dice__value">?</span>
+                    </div>
+                    <div class="dice__shadow"></div>
+                    <div class="dice__label" id="dice2Label">Dado 2 <kbd>2</kbd></div>
+                </div>
+            </div>
+
+            <!-- Result Display -->
+            <div class="game__result" id="resultDisplay" style="display: none;">
+                <div class="game__result-content" id="resultContent"></div>
+                <div class="game__result-total" id="resultTotal"></div>
+            </div>
+
+            <!-- Dice Hint -->
+            <div class="game__dice-hint">
+                <span>💡 Haz clic en un dado para destaparlo individualmente</span>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="game__actions">
+                <button class="action-btn action-btn--roll" id="rollBtn">
+                    <div class="action-btn__icon">🎲</div>
+                    <div class="action-btn__text">
+                        <span class="action-btn__label">Tirar Dados</span>
+                        <span class="action-btn__hint">Espacio / Enter</span>
+                    </div>
+                </button>
+
+                <button class="action-btn action-btn--cover" id="coverBtn">
+                    <div class="action-btn__icon" id="coverIcon">👀</div>
+                    <div class="action-btn__text">
+                        <span class="action-btn__label" id="coverLabel">Destapar Todo</span>
+                        <span class="action-btn__hint" id="coverHint">Muestra ambos dados</span>
+                    </div>
+                </button>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <span>Kiriki &copy; Antonio Navarro</span>
+            <a href="https://github.com/antonionavarro04" target="_blank" class="footer__link">GitHub</a>
+        </footer>
+    </div>
+
+    <!-- Help Modal -->
+    <div class="modal-overlay" id="helpModal">
+        <div class="modal">
+            <div class="modal__header">
+                <h2>🎲 Cómo jugar al Kiriki</h2>
+                <button class="modal__close" id="closeHelp">&times;</button>
+            </div>
+            <div class="modal__body">
+                <div class="modal__section">
+                    <h3>🎯 Objetivo</h3>
+                    <p>Lanza los dados, mira tu resultado y decide si mientes o dices la verdad. ¡El que sea pillado pierde!</p>
+                </div>
+                <div class="modal__section">
+                    <h3>🎲 Valores de los dados</h3>
+                    <div class="modal__values-grid">
+                        <div class="modal__value-item">
+                            <span class="modal__value-dice black">...</span>
+                            <span class="modal__value-name">Puntitos Negros</span>
+                            <span class="modal__value-number">Valor: 1</span>
+                        </div>
+                        <div class="modal__value-item">
+                            <span class="modal__value-dice red">....</span>
+                            <span class="modal__value-name">Puntitos Rojos</span>
+                            <span class="modal__value-number">Valor: 2</span>
+                        </div>
+                        <div class="modal__value-item">
+                            <span class="modal__value-dice black">J</span>
+                            <span class="modal__value-name">Jota</span>
+                            <span class="modal__value-number">Valor: 3</span>
+                        </div>
+                        <div class="modal__value-item">
+                            <span class="modal__value-dice black">Q</span>
+                            <span class="modal__value-name">Reina</span>
+                            <span class="modal__value-number">Valor: 4</span>
+                        </div>
+                        <div class="modal__value-item">
+                            <span class="modal__value-dice red">K</span>
+                            <span class="modal__value-name">Rey</span>
+                            <span class="modal__value-number">Valor: 5</span>
+                        </div>
+                        <div class="modal__value-item">
+                            <span class="modal__value-dice red">⬤</span>
+                            <span class="modal__value-name">Huevo</span>
+                            <span class="modal__value-number">Valor: 6</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal__section">
+                    <h3>🔥 Combinaciones Especiales</h3>
+                    <div class="modal__combos">
+                        <div class="modal__combo-item modal__combo-item--fire">
+                            <span class="modal__combo-emoji">🔥</span>
+                            <div>
+                                <strong>KIRIKASO</strong>
+                                <p>Puntitos Negros + Puntitos Rojos</p>
+                            </div>
+                        </div>
+                        <div class="modal__combo-item modal__combo-item--brick">
+                            <span class="modal__combo-emoji">🧱</span>
+                            <div>
+                                <strong>LADRILLAZO</strong>
+                                <p>Rey + Huevo</p>
+                            </div>
+                        </div>
+                        <div class="modal__combo-item modal__combo-item--double">
+                            <span class="modal__combo-emoji">✨</span>
+                            <div>
+                                <strong>DOBLES</strong>
+                                <p>Dos dados iguales — ¡cada pareja tiene su nombre!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal__section">
+                    <h3>🕹️ Controles</h3>
+                    <ul>
+                        <li><kbd>Espacio</kbd> / <kbd>Enter</kbd> — Tirar dados</li>
+                        <li><kbd>C</kbd> — Tapar/Destapar todos</li>
+                        <li><kbd>1</kbd> / <kbd>2</kbd> — Tapar/Destapar dado individual</li>
+                        <li>🖱️ <strong>Clic en un dado</strong> — Tapar/Destapar ese dado</li>
+                    </ul>
+                </div>
+            </div>
         </div>
     </div>
-    <div id="title"></div>
-    <div id="version"></div>
-    <div id="state"></div>
-    <audio id="rollAudio" src="./src/audio/roll.mp3"></audio>
-    <audio id="coverAudio" src="./src/audio/cover.mp3"></audio>
+
+    <!-- Audio -->
+    <audio id="rollAudio" src="./src/audio/roll.mp3" preload="auto"></audio>
+    <audio id="coverAudio" src="./src/audio/cover.mp3" preload="auto"></audio>
 </body>
 
 </html>
